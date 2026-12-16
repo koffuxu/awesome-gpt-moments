@@ -1,0 +1,133 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;overflow:hidden;color:#111827; font:400 37px 'Noto Sans CJK SC',sans-serif; background:radial-gradient(ellipse at 87% 20%,#ffe4e1 0%,transparent 50%),radial-gradient(ellipse at 35% 65%,#f9f9ff,transparent 76%),linear-gradient(#cfdef2,#e3ebff 40%,#a1b4f1 100%)}div,img,svg{position:absolute}b{font-weight:700}.card{background:linear-gradient(155deg,white,#fcfdff);border-radius:46px;box-shadow:0 26px 76px #38588e2c,0 4px 8px #3656940b;border:1px solid #fff9}.sheet{inset:54px 67px 64px 67px;overflow:hidden}.nav{width:100%;height:109px;display:flex;align-items:center;padding:0 51px;border-bottom:2px solid #e8ebf3;gap:16px;font:700 38px 'Open Sans';letter-spacing:-1px}.nav img{height:45px;position:relative}.nav span{font:400 30px 'Noto Sans CJK SC';letter-spacing:0px;color:#637086;border-left:2px solid #d2dbe7;margin-left:13px;padding-left:28px}.nav small{font:400 27px 'Noto Sans CJK SC';letter-spacing:0;color:#69778f;margin-left:auto}.nav b{letter-spacing:6px;margin:0 0 6px 14px}.vid{overflow:hidden;border-radius:30px}.tag{font-size:26px;color:white;background:#111828a8;padding:10px 22px;border-radius:40px}.label{font-size:29px;color:#52617b}.grid{background-image:linear-gradient(#e3e8f466 2px,transparent 2px),linear-gradient(90deg,#e3e8f466 2px,transparent 2px);background-size:56px 56px}.pill{padding:10px 26px;background:#eaf0ff;border-radius:50px;color:#305ee8;font-size:30px;font-weight:600}.gold{filter:drop-shadow(0px 1px 3px #0005)}.blue{color:#315de8}.headline{font-size:61px;font-weight:700;letter-spacing:-1px}.sub{font-size:36px;line-height:1.6;color:#4d5a70}.tick{display:flex;align-items:center;justify-content:center;border-radius:50%;background:#099f84;color:white;font:700 30px 'Open Sans'}.cell{background:linear-gradient(#edf1fb, #f5f8fe);border:2px solid #e2e9f8;border-radius:21px;width:215px;height:298px;display:flex;align-items:center;justify-content:center;font-size:117px;color:#acb9d2;font-family:'Open Sans';font-weight:600}.cell:after,.cell:before{content:'';position:absolute;width:100%;border-top:2px dashed #d5deed;top:50%}.cell:after{transform:rotate(90deg)}.cell svg{z-index:2}.center{display:flex;align-items:center;justify-content:center}
+</style><body><script src="data.js"></script><script>
+const blue='#3765ed', gray='#cdd7ee',gold='#ffce56'
+const div=(x,y,body,cls='',style='')=>'<div class="'+cls+'" style="left:'+x+'px;top:'+y+'px;'+style+'">'+body+'</div>'
+const svg=(w,h,s,x=0,y=0,cls='')=>'<svg class="'+cls+'" style="left:'+x+'px;top:'+y+'px;overflow:visible;" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+s+'</svg>'
+const line=(x,y,X,Y,c,w)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>'
+const circle=(x,y,r,c,w,attr='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" '+attr+'/>'
+const logo=(w)=>'<img src="mark.svg" style="width:'+w+'px;position:relative">'
+const nav=(name,meta)=>'<div class="nav">'+logo(45)+'ChatGPT<span>'+name+'</span><small>'+meta+'</small><b>···</b></div>'
+const sheet=body=>div(67,54,body,'sheet card')
+const ring=(x,y,r)=>svg(1,1,circle(x,y,r,gold,4)+circle(x,y,r+10,'#fff9',2,'stroke-dasharray="38 23"')+circle(x,y,r-9,'#ffe8a1',3,'stroke-dasharray="19 16"')+line(x-9,y,x+9,y,'#fff',2)+line(x,y-9,x,y+9,'#fff',2),'0','0','gold')
+function wave(w,h,start,end,now,x=0,y=0,step=4){
+let lo=Math.floor(600*start),hi=Math.floor(600*end),points=snd.slice(lo,hi),pk=Math.max(0.00001,points.reduce((a,b)=>Math.max(a,b),0)),p=(now-start)/(end-start),str=''
+for(let j=0;j<w;j+=step){
+let subset=points.slice(Math.floor(points.length*j/w),Math.floor(points.length*(j+step)/w)),a=subset.reduce((a,b)=>Math.max(a,b),0)/pk,q=Math.max(1.2,h*.47*Math.pow(a,.72))
+str+=line(j,h/2-q,j,h/2+q,j<p*w?blue:gray,step-1.3)
+}
+return svg(w,h,str,x,y)
+}
+const {model,thinking,question,quote,answer,guess,hits,label,n,duration,groups,replay,first,order,photo,characters,audio}=job
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=t=>clamp(t)**2*(3-2*clamp(t))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const type=(s,v)=>esc(Array.from(s).slice(0,Math.floor(Array.from(s).length*clamp(v))).join(''))
+const txt=(x,y,w,s,fs=48,c='#111827',extra='')=>div(x,y,s,'','width:'+w+'px;font-size:'+fs+'px;color:'+c+';font-weight:600;line-height:1.45;overflow-wrap:anywhere;'+extra)
+const popup=(x,y,body,on)=>div(x,y,body,'card','white-space:nowrap;border:2px solid #dfe6f5;padding:19px 35px;border-radius:24px;color:#285eda;font-size:38px;font-weight:bold;opacity:'+on+';box-shadow:0 10px 38px #1b306426')
+const idx=t=>Math.min(n-1,Math.max(0,Math.floor(t*30+.001)))
+const pic=(j,w,h)=>'<img style="width:'+w+'px;height:'+h+'px;object-fit:contain;background:#162035" src="raw/'+j+'.jpg">'
+const track=(j,w,h,expand=false)=>{
+ let [x,y,k]=tracks[j],s=Math.min(w/job.width,h/job.height),X=w/2+(x-job.width/2)*s,Y=h/2+(y-job.height/2)*s
+ let a=pic(j,w,h)
+ if(k<.55)return a+div(24,26,'追踪暂失','tag')
+ let u=X>w/2?166:w-166,v=h*.48
+ if(expand){
+ let mag=div(u-114,v-114,'<img src="raw/'+j+'.jpg" style="width:'+job.width*s*2.6+'px;left:'+(110-x*s*2.6)+'px;top:'+(110-y*s*2.6)+'px">'+ring(110,110,74),'','width:228px;height:228px;overflow:hidden;box-shadow:0 5px 22px #0003;border:4px solid white;border-radius:50%')
+ a+=svg(w,h,line(u,v,X,Y,gold,4))+mag
+ }
+ return a+ring(X,Y,Math.max(20,job.radius*.6*s))
+}
+const caret='<i style="border-right:5px solid #3568ef"></i>'
+function compose(t){
+ let k=ease((t-2.55)/.64),fr=idx(first+t)
+ if(t<2.55)return track(fr,1920,1080)+div(0,730,'','','width:100%;height:350px;background:linear-gradient(transparent,#061326c9)')+txt(0,887,1920,audio?'只看笔尾，听声音，你能猜出我写了什么吗？':'只看笔尾，你能猜出我写了什么吗？',59,'white','text-align:center;text-shadow:0 3px 9px #000b')
+ let m=t>=6.02,h=t>=6.94,send=t>=7.56
+ let head=div(0,77,logo(78)+'ChatGPT','center','font:700 82px Open Sans;gap:21px;width:100%')
+ let prompt=type(question,(t-3.25)/2.1)+(t<5.38?caret:'')
+ let menu=div(138,551,'<span style="color:'+(m?blue:'#465469')+'">'+(m?esc(model):'选择模型')+' ﹀</span>','','font-size:38px;font-weight:600')
+ menu+=div(536,551,'思考模式　<span style="color:'+blue+'">'+(h?esc(thinking):'选择')+' ﹀</span>','','font-size:38px')
+ if(t>=5.48&&t<6.02)menu+=popup(135,418,esc(model)+'　✓',1)
+ if(t>=6.33&&t<6.94)menu+=popup(684,418,esc(thinking)+'　✓',1)
+ let cursor=[[5.12,730,359],[5.48,237,580],[5.91,245,469],[6.02,245,469],[6.33,811,580],[6.82,776,462],[6.94,776,462],[7.47,1432,580],[8,1432,580]]
+ let i=Math.max(0,cursor.findLastIndex(r=>r[0]<=t)),a=cursor[i],b=cursor[i+1],p=ease((t-a[0])/(b[0]-a[0]))
+ let mouse=svg(65,76,'<path d="M3 3L6 61L21 47L34 72L45 66L32 42L53 42Z" fill="#13161b" stroke="white" stroke-width="3"/>',a[1]+p*(b[1]-a[1]),a[2]+p*(b[2]-a[2]),'gold')
+ let card=div(185,242,div(65,44,pic(idx(first),354,200),'vid','width:354px;height:200px')+txt(460,79,850,'写字视频.mp4',44)+txt(460,159,760,duration.toFixed(2)+' 秒　·　'+job.size,31,'#68748a')+txt(66,265,1422,prompt,Math.max(29,Math.min(54,Math.floor(2770/question.length))),'#15191e','max-height:235px;overflow:hidden;font-weight:500')+div(57,543,'＋','','font-size:48px')+menu+div(1384,516,'↑','center','width:112px;height:112px;border-radius:60px;font:62px Arial;color:white;background:'+(send?blue:'#111'))+(t>5.12?mouse:''),'card','width:1550px;height:685px;border-radius:64px')
+ let shrink=k<1?div(250*k,286*k,track(fr,1920,1080),'','width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;transform:scale('+(1-.816*k)+');opacity:'+(1-ease((k-.87)/.13))):''
+ return head+card+div(1577,971,'对话还原','label')+shrink
+}
+function dialogue(t,ans){
+ let a=div(0,0,nav('对话还原','写字视频.mp4'),'','background:white;width:1920px;height:1080px')+div(1290,155,pic(idx(first),300,168),'vid','width:300px;height:168px')
+ a+=txt(315,344,1280,esc(question),Math.max(22,Math.min(38,Math.floor(2120/question.length))),'#131619','text-align:right;background:#f1f3f6;padding:24px 40px;border-radius:36px;max-height:180px;overflow:hidden')
+ a+=div(310,556,logo(51)+' ChatGPT','center','gap:15px;font:700 44px Open Sans')+txt(310,640,1400,'✓　'+(ans?'已分析视频':'已读取视频　·　'+duration.toFixed(2)+' 秒　·　'+job.frameLabel),30,'#5c728e')
+ if(!ans){
+  for(let i=0;i<10;i++)a+=div(310+i*130,722,pic(Math.floor((n-1)*i/9),123,81),'vid','border-radius:10px;width:123px;height:81px;opacity:'+ease((t-i*.076)/.3))
+  return a+txt(310,862,1390,type('从笔尾的移动开始，找出每一处停顿。',(t-.88)/1.68)+caret,48)
+ }
+ return a+txt(310,749,1350,type(quote,t/2.35)+(t<2.5?caret:''),Math.min(77,Math.max(31,Math.floor(2350/quote.length))),'#131722','border-left:10px solid '+blue+';padding-left:34px;max-height:290px;overflow:hidden')
+}
+function matrix(t){
+ let z=ease((t-2.24)/.76),a=''
+ for(let i=0;i<25;i++)a+=div(i%5*384,Math.floor(i/5)*216,pic(i===12?idx(first):Math.min(n-1,Math.floor(n*(i+.22*t)/25)),384,216))
+ return div(0,0,a,'','width:1920px;height:1080px;transform:scale('+(1.02+4*z)+')')+div(0,0,div(0,323,Math.round(job.count*ease(t/1.44))+' <span style="font-size:58px;margin-left:25px">'+job.unit+'</span>','center','width:100%;font:700 206px Open Sans')+txt(0,648,1920,'跟着笔尾，看它怎么移动。',56,'white','text-align:center'),'','height:1080px;width:1920px;color:white;opacity:'+(1-z)+';background:#071226b8')
+}
+function tracking(t){
+ let slow=t>=5.5,at=slow?job.move[0]+(job.move[1]-job.move[0])*ease((t-5.8)/1.86):first+t
+ let j=idx(at),lo=idx(first),a=tracks.slice(lo,Math.max(lo+1,j+1)).filter(q=>q[2]>=.55)
+ let xx=a.map(p=>p[0]),yy=a.map(p=>p[1]),x=Math.min(...xx),y=Math.min(...yy),r=Math.min(524/Math.max(1,Math.max(...xx)-x),216/Math.max(1,Math.max(...yy)-y))
+ let pts=a.map(([u,v])=>[30+(u-x)*r,42+(v-y)*r].join(',')).join(' ')
+ let right=txt(1100,309,630,'锁定笔尾，<br>看它怎么移动。',57)+div(1100,530,svg(590,300,'<polyline points="'+pts+'" stroke="'+blue+'" stroke-width="4" stroke-linejoin="round" fill="none"/>'),'grid','width:590px;height:300px')+div(1100,857,'笔尾轨迹','label')
+ if(slow){
+ let dx=tracks[j][0]-tracks[idx(job.move[0])][0]
+ right=txt(1100,330,630,'放慢看这一段。',60)+txt(1100,475,650,'向'+(dx<0?'左':'右')+' '+Math.abs(dx).toFixed(0)+' 像素',64,blue)+txt(1100,661,610,'换字，还是接着写下一笔？',43)
+ }
+ return sheet(nav('视频分析','写字视频.mp4')+div(50,170,track(j,977,590,!slow)+div(20,19,(j/30).toFixed(2)+' s','tag'),'vid','width:977px;height:590px')+wave(971,112,0,duration,j/30,54,787,4)+div(1100,195,slow?'慢动作回看':'笔尾追踪','pill')+right)
+}
+function listen(t){
+ let k=+(t>=2),s=replay[k],now=t-2*k,x=159+728*now
+ if(!audio)return sheet(nav('动作回放','0'+(k+1)+' / 02')+div(241,133,track(idx(s+now),1300,710),'vid','width:1300px;height:710px')+txt(0,866,1780,'原片没有可用的书写声，仅看笔尾动作。',38,blue,'text-align:center'))
+ return sheet(nav(audio?'原声回放':'动作回放','0'+(k+1)+' / 02')+txt(0,200,1780,audio?(k?'再听这一段。':'先听这一段。'):'原片没有可用的书写声',65,'#141725','text-align:center')+wave(1456,309,s,s+2,s+now,159,390,4)+svg(1780,878,line(x,358,x,728,'#242c3b',4))+div(146,787,s.toFixed(2)+' s','label')+div(1510,787,(s+2).toFixed(2)+' s','label'))
+}
+function chart(t){
+ let p=ease(t/2.55),w=1420,u=220,graph='',gap=job.gap
+ let pts=tracks.filter((v,i)=>i%Math.ceil(n/1300)===0).map(([x,y,k],i)=>[w*i*Math.ceil(n/1300)/n,182-155*x/job.width].join(',')).join(' ')
+ if(t>=3){
+ p=ease((t-3)/3.38)
+ groups.forEach(([a,b],i)=>{if(a<=duration*p)graph+='<rect x="'+a*w/duration+'" width="'+(b-a)*w/duration+'" height="433" fill="#2765f51a"/>'})
+ }else if(gap){
+ graph='<rect x="'+gap[0]*w/duration+'" width="'+(gap[1]-gap[0])*w/duration+'" height="433" fill="#ff920038"/>'
+ }
+ let count=groups.filter(([a,b])=>a<=duration*p).length
+ let title=t<3?(audio?'把笔尾位置和声音放在一起。':'看看笔尾在哪些位置停顿。'):'按停顿和位置分组，找到了 '+count+' 组。'
+ let subtitle=t<3?(gap?'两段动作之间，相隔约 '+(gap[1]-gap[0]).toFixed(2)+' 秒。':(audio?'看笔尾转向时，声音有没有变化。':'看笔尾在哪里转向。')):'每一组，都会对应一个字吗？'
+ return sheet(nav('书写分析','时间同步')+txt(80,156,1620,title,57)+div(59,393,'横向位置','label')+div(60,613,audio?'书写声':'无原声','label')+div(u,309,'','grid','height:433px;width:1420px')+wave(w,202,0,duration,duration*p,u,537)+svg(w,452,graph+'<polyline points="'+pts+'" stroke="'+blue+'" stroke-width="4" fill="none"/>'+line(w*p,0,w*p,440,'#1a2030',4),u,307)+txt(0,827,1780,subtitle,43,blue,'text-align:center'))
+}
+function glyph(t){
+ let n1=guess.length||1,k=Math.min(n1-1,Math.floor(t*n1/8)),s=(t*n1/8)-k,i=order[k]||0
+ let page=Math.floor(i/4)*4,body='',v=groups[i]||[first,Math.min(duration,first+3)]
+ for(let j=page;j<Math.min(n1,page+4);j++){
+  let a=order.indexOf(j),p=a<k?1:a>k?0:clamp(s*1.25),ch=guess[j],data=characters[ch]
+  let g='?'
+  if(ch&&p>0){
+   if(data){
+    let z=data.map((m,b)=>{let f=clamp(p*data.length-b);return f>0?'<polyline points="'+m.map(([x,y])=>[(x/1024)*208+3,239-y/1024*208].join(',')).join(' ')+'" stroke="#151927" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" pathLength="100" stroke-dasharray="'+f*100+' 101" '+(f<1?'id="pen" data-p="'+f+'"':'')+'/>':''}).join('')
+    g=svg(215,298,z)
+   }else g='<b style="color:#182132;opacity:'+ease(p*1.6)+'">'+esc(ch)+'</b>'
+  }
+  body+=div(776+(j-page)*238,352,g,'cell')+(p===1&&ch?div(861+(j-page)*238,681,'✓','tick','width:45px;height:45px'):'')
+ }
+ let at=v[0]+(v[1]-v[0])*s
+ return sheet(nav('字形示意','按猜测演示')+txt(62,161,1630,guess.length?'看看这些字能不能连起来。':'证据有限，暂时无法判断。',56)+div(62,305,track(idx(at),650,412),'vid','width:650px;height:412px')+wave(649,119,v[0],v[1],at,63,761,5)+body+txt(772,811,936,esc((job.notes[i]||'字形仅作示意，笔尖在画面外。').slice(0,23)),38,blue))
+}
+function reveal(t){
+ let z=ease(t/1.35),p=ease((t-1.18)/.52)
+ let src=photo?'<img src="answer.jpg" style="width:100%;height:100%;object-fit:contain;min-width:0">':txt(0,348,1920,esc(answer),Math.min(138,1480/answer.length),'#fff','text-align:center')
+ return div(0,0,src,'','width:1920px;height:1080px;background:#151a24;transform:scale('+(.3+.7*z)+')')+div(196,840,logo(72)+txt(147,44,975,esc(quote),Math.min(46,1700/quote.length))+txt(1135,48,332,esc(label),46,'#008a73'),'card','width:1528px;height:169px;display:flex;align-items:center;padding-left:44px;opacity:'+p)+div(47,44,'对话还原','tag')+div(0,0,'','','width:1920px;height:1080px;background:black;opacity:'+ease((t-3.54)/.46))
+}
+async function output(j){
+ let t=j/30
+ document.body.innerHTML=t<8?compose(t):t<11?dialogue(t-8,false):t<14?matrix(t-11):t<24?tracking(t-14):t<28?listen(t-24):t<35.5?chart(t-28):t<43.5?glyph(t-35.5):t<47.5?dialogue(t-43.5,true):reveal(t-47.5)
+ let path=document.getElementById('pen');if(path){let q=path.getPointAtLength(path.getTotalLength()*Number(path.dataset.p));path.parentNode.insertAdjacentHTML('beforeend',circle(q.x,q.y,11,blue,6))}
+ await Promise.all(Array.from(document.images).map(im=>im.decode()))
+ await document.fonts.ready
+}
+</script></body>

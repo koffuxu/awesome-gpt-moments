@@ -1,0 +1,10 @@
+prompt: 看不到笔尖，也看不到纸。只看笔尾、听声音，你能猜出我写了什么吗？
+# 这些值仅出现在视频里的「对话还原」，不用于推理或调用任何 API。
+video:
+  display_model: "6.3 Astra"
+  display_thinking: "high"
+  send_after_selection: true
+  replay_seconds: 4
+  fps: 30
+  output: [1920, 1080]
+  cover_lines: ["只看笔尾", "能猜对吗？"]
